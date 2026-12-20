@@ -34,15 +34,21 @@ export function findCaptionRoots(document: Document): Element[] {
   ]);
   const uniqueRoots = [...new Set(roots)];
   return uniqueRoots.filter((root) => {
-    if (uniqueRoots.some((other) => other !== root && other.contains(root))) return false;
-    const style = root instanceof HTMLElement ? document.defaultView?.getComputedStyle(root) : null;
+    if (uniqueRoots.some((other) => other !== root && other.contains(root)))
+      return false;
+    const style =
+      root instanceof HTMLElement
+        ? document.defaultView?.getComputedStyle(root)
+        : null;
     return style?.display !== "none" && style?.visibility !== "hidden";
   });
 }
 
 function findEntryElements(root: Element): Element[] {
   for (const selector of CAPTION_ENTRY_SELECTORS) {
-    const elements = [...root.querySelectorAll(selector)].filter(isCaptionEntryElement);
+    const elements = [...root.querySelectorAll(selector)].filter(
+      isCaptionEntryElement,
+    );
     if (elements.length > 0) return elements;
   }
   return [...root.children].filter(
@@ -53,7 +59,8 @@ function findEntryElements(root: Element): Element[] {
 function isCaptionEntryElement(element: Element): boolean {
   if (element.matches(NON_CAPTION_ANCESTOR_SELECTORS)) return false;
   if (element.closest(NON_CAPTION_ANCESTOR_SELECTORS)) return false;
-  if (element.matches('button, a, input, select, textarea, [role="button"]')) return false;
+  if (element.matches('button, a, input, select, textarea, [role="button"]'))
+    return false;
   return true;
 }
 
@@ -68,7 +75,9 @@ function readAttribute(element: Element, names: string[]): string | undefined {
 function readText(element: Element): string {
   const textElement = element.matches("[data-caption-text]")
     ? element
-    : element.querySelector('[data-caption-text], .ygicle, .caption-text, [role="text"]');
+    : element.querySelector(
+        '[data-caption-text], .ygicle, .caption-text, [role="text"]',
+      );
   const source = textElement ?? element;
   const clone = source.cloneNode(true) as Element;
   clone
@@ -91,15 +100,25 @@ function isDisplayNameCandidate(value: string | undefined): value is string {
 }
 
 function getExplicitSelfDisplayName(document: Document): string | undefined {
-  const explicitName = document.querySelector("[data-display-name], [data-participant-name]");
+  const explicitName = document.querySelector(
+    "[data-display-name], [data-participant-name]",
+  );
   const explicitValue = explicitName
-    ? (readAttribute(explicitName, ["data-display-name", "data-participant-name"]) ??
-      explicitName.textContent?.trim())
+    ? (readAttribute(explicitName, [
+        "data-display-name",
+        "data-participant-name",
+      ]) ?? explicitName.textContent?.trim())
     : undefined;
   if (isDisplayNameCandidate(explicitValue)) return explicitValue;
 
-  for (const element of document.querySelectorAll("[aria-label], [data-tooltip], [title]")) {
-    const label = readAttribute(element, ["aria-label", "data-tooltip", "title"]);
+  for (const element of document.querySelectorAll(
+    "[aria-label], [data-tooltip], [title]",
+  )) {
+    const label = readAttribute(element, [
+      "aria-label",
+      "data-tooltip",
+      "title",
+    ]);
     const match = label?.match(/^(?:あなた|you)\s*[:：,、-]\s*(.+)$/i);
     if (isDisplayNameCandidate(match?.[1])) return match[1].trim();
   }
@@ -108,28 +127,47 @@ function getExplicitSelfDisplayName(document: Document): string | undefined {
 }
 
 function getSelfSpeakerName(document: Document): string {
-  const lines = (document.body?.innerText ?? document.body?.textContent ?? "").split(/\n+/);
-  const ownAccountLine = lines.find((line) => /として参加中|joined as/i.test(line));
-  const ownAccount = ownAccountLine?.replace(/\s*(?:として参加中|joined as).*$/i, "").trim();
+  const lines = (
+    document.body?.innerText ??
+    document.body?.textContent ??
+    ""
+  ).split(/\n+/);
+  const ownAccountLine = lines.find((line) =>
+    /として参加中|joined as/i.test(line),
+  );
+  const ownAccount = ownAccountLine
+    ?.replace(/\s*(?:として参加中|joined as).*$/i, "")
+    .trim();
   return (
     getExplicitSelfDisplayName(document) ??
     (isDisplayNameCandidate(ownAccount) ? ownAccount : "自分")
   );
 }
 
-function resolveSpeakerName(parent: Element, speaker: string | undefined): string {
+function resolveSpeakerName(
+  parent: Element,
+  speaker: string | undefined,
+): string {
   const value = speaker?.trim() || "不明な話者";
   if (!/^(あなた|you)$/i.test(value)) return value;
   return getSelfSpeakerName(parent.ownerDocument);
 }
 
-export function extractCaptionCandidates(root: Element, occurredAt: number): CaptionCandidate[] {
+export function extractCaptionCandidates(
+  root: Element,
+  occurredAt: number,
+): CaptionCandidate[] {
   return findEntryElements(root)
     .map((element, index) => {
-      const parent = element.closest("[data-caption-entry], [data-caption]") ?? element;
+      const parent =
+        element.closest("[data-caption-entry], [data-caption]") ?? element;
       const sourceKey =
-        readAttribute(parent, ["data-source-key", "data-caption-id", "data-message-id", "id"]) ??
-        `caption-${index}`;
+        readAttribute(parent, [
+          "data-source-key",
+          "data-caption-id",
+          "data-message-id",
+          "id",
+        ]) ?? `caption-${index}`;
       const rawSpeaker =
         readAttribute(parent, ["data-speaker", "data-caption-speaker"]) ??
         parent
@@ -161,8 +199,10 @@ export function getCaptionToggleState(document: Document): CaptionToggleState {
       if (!label.includes("caption") && !label.includes("字幕")) continue;
 
       const pressed = element.getAttribute("aria-pressed");
-      if (pressed === "true" || /turn off|disable|オフ|無効/.test(label)) return "on";
-      if (pressed === "false" || /turn on|enable|オン|有効/.test(label)) return "off";
+      if (pressed === "true" || /turn off|disable|オフ|無効/.test(label))
+        return "on";
+      if (pressed === "false" || /turn on|enable|オン|有効/.test(label))
+        return "off";
     }
   }
   return "unknown";

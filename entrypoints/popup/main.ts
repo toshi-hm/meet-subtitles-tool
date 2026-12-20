@@ -1,4 +1,7 @@
-import { loadOAuthClientId, saveOAuthClientId } from "../../src/settings/drive-oauth";
+import {
+  loadOAuthClientId,
+  saveOAuthClientId,
+} from "../../src/settings/drive-oauth";
 
 const form = document.querySelector<HTMLFormElement>("#oauth-form");
 const input = document.querySelector<HTMLInputElement>("#client-id");
@@ -8,7 +11,8 @@ if (form && input && status) {
   loadOAuthClientId(browser.storage.local)
     .then((clientId) => {
       if (clientId)
-        status.textContent = "OAuth Client IDは保存済みです。再入力すると更新できます。";
+        status.textContent =
+          "OAuth Client IDは保存済みです。再入力すると更新できます。";
     })
     .catch(() => {
       status.textContent = "設定を読み込めませんでした。";

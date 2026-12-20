@@ -35,12 +35,18 @@ type TokenResponse = {
   error_description?: string;
 };
 
-type Fetcher = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+type Fetcher = (
+  input: RequestInfo | URL,
+  init?: RequestInit,
+) => Promise<Response>;
 
 function encodeBase64Url(bytes: Uint8Array): string {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  return btoa(binary)
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/g, "");
 }
 
 function createRandomString(length: number): string {
@@ -75,12 +81,18 @@ export class GoogleDriveOAuth {
     if (!isValidClientId(clientId)) throw new Error(OAUTH_CLIENT_ID_ERROR);
 
     const storedTokens = await this.loadTokens();
-    if (storedTokens && storedTokens.expiresAt > Date.now() + TOKEN_EXPIRY_MARGIN_MS) {
+    if (
+      storedTokens &&
+      storedTokens.expiresAt > Date.now() + TOKEN_EXPIRY_MARGIN_MS
+    ) {
       return storedTokens.accessToken;
     }
     if (storedTokens?.refreshToken) {
       try {
-        const refreshed = await this.refreshAccessToken(clientId, storedTokens.refreshToken);
+        const refreshed = await this.refreshAccessToken(
+          clientId,
+          storedTokens.refreshToken,
+        );
         await this.saveTokens({
           ...refreshed,
           refreshToken: refreshed.refreshToken ?? storedTokens.refreshToken,
@@ -108,7 +120,10 @@ export class GoogleDriveOAuth {
     const redirectUri = this.identity.getRedirectURL();
     const state = createRandomString(24);
     const codeVerifier = createRandomString(48);
-    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(codeVerifier));
+    const digest = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(codeVerifier),
+    );
     const codeChallenge = encodeBase64Url(new Uint8Array(digest));
     const params = new URLSearchParams({
       client_id: clientId,
@@ -125,7 +140,8 @@ export class GoogleDriveOAuth {
       url: `${AUTH_ENDPOINT}?${params.toString()}`,
       interactive: true,
     });
-    if (!responseUrl) throw new Error("Google Driveの認証結果を受け取れませんでした");
+    if (!responseUrl)
+      throw new Error("Google Driveの認証結果を受け取れませんでした");
 
     const result = new URL(responseUrl);
     if (result.searchParams.get("state") !== state) {
@@ -139,7 +155,8 @@ export class GoogleDriveOAuth {
           : "Google Driveの認証がキャンセルされました",
       );
     const code = result.searchParams.get("code");
-    if (!code) throw new Error("Google Driveの認証コードを受け取れませんでした");
+    if (!code)
+      throw new Error("Google Driveの認証コードを受け取れませんでした");
     return this.exchangeCode(clientId, redirectUri, code, codeVerifier);
   }
 
@@ -163,7 +180,10 @@ export class GoogleDriveOAuth {
     return this.parseTokenResponse(response);
   }
 
-  private async refreshAccessToken(clientId: string, refreshToken: string): Promise<OAuthTokens> {
+  private async refreshAccessToken(
+    clientId: string,
+    refreshToken: string,
+  ): Promise<OAuthTokens> {
     const response = await this.fetcher(TOKEN_ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -179,7 +199,8 @@ export class GoogleDriveOAuth {
   private async parseTokenResponse(response: Response): Promise<OAuthTokens> {
     const body = (await response.json()) as TokenResponse;
     if (!response.ok || !body.access_token) {
-      if (body.error === "invalid_client") throw new Error(OAUTH_CLIENT_ID_ERROR);
+      if (body.error === "invalid_client")
+        throw new Error(OAUTH_CLIENT_ID_ERROR);
       throw new Error("Google Driveのアクセストークンを取得できませんでした");
     }
     return {

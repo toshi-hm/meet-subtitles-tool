@@ -19,7 +19,10 @@ export class DriveHttpError extends Error {
   }
 }
 
-type Fetcher = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+type Fetcher = (
+  input: RequestInfo | URL,
+  init?: RequestInit,
+) => Promise<Response>;
 
 async function readError(response: Response): Promise<string> {
   try {
@@ -53,15 +56,19 @@ export class GoogleDriveClient {
     const existing = listed.files?.find((file) => file.id);
     if (existing) return existing.id;
 
-    const created = await this.request<DriveFile>(`${DRIVE_API_BASE}/files`, accessToken, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: MEET_SUBTITLES_FOLDER_NAME,
-        mimeType: "application/vnd.google-apps.folder",
-        parents: ["root"],
-      }),
-    });
+    const created = await this.request<DriveFile>(
+      `${DRIVE_API_BASE}/files`,
+      accessToken,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: MEET_SUBTITLES_FOLDER_NAME,
+          mimeType: "application/vnd.google-apps.folder",
+          parents: ["root"],
+        }),
+      },
+    );
     return created.id;
   }
 
@@ -101,7 +108,11 @@ export class GoogleDriveClient {
     return created.id;
   }
 
-  async updateTranscript(accessToken: string, fileId: string, text: string): Promise<void> {
+  async updateTranscript(
+    accessToken: string,
+    fileId: string,
+    text: string,
+  ): Promise<void> {
     await this.request<DriveFile>(
       `${DRIVE_UPLOAD_BASE}/files/${encodeURIComponent(fileId)}?uploadType=media`,
       accessToken,
@@ -113,7 +124,11 @@ export class GoogleDriveClient {
     );
   }
 
-  private async request<T>(url: string, accessToken: string, init: RequestInit = {}): Promise<T> {
+  private async request<T>(
+    url: string,
+    accessToken: string,
+    init: RequestInit = {},
+  ): Promise<T> {
     const response = await this.fetcher(url, {
       ...init,
       headers: {
@@ -121,7 +136,8 @@ export class GoogleDriveClient {
         ...init.headers,
       },
     });
-    if (!response.ok) throw new DriveHttpError(response.status, await readError(response));
+    if (!response.ok)
+      throw new DriveHttpError(response.status, await readError(response));
     if (response.status === 204) return undefined as T;
     return (await response.json()) as T;
   }

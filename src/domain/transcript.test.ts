@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { CaptionAccumulator } from "./caption-accumulator";
-import { createTranscriptFilename, formatElapsedTime, formatTranscript } from "./transcript";
+import {
+  createTranscriptFilename,
+  formatElapsedTime,
+  formatTranscript,
+} from "./transcript";
 import type { MeetingSession } from "./types";
 
 const session: MeetingSession = {
@@ -14,7 +18,9 @@ const session: MeetingSession = {
 
 describe("transcript formatting", () => {
   it("formats elapsed time as hh:mm:ss", () => {
-    expect(formatElapsedTime(session.lastCapturedAt, session.startedAt)).toBe("00:01:31");
+    expect(formatElapsedTime(session.lastCapturedAt, session.startedAt)).toBe(
+      "00:01:31",
+    );
   });
 
   it("formats each entry using two lines and a blank separator", () => {

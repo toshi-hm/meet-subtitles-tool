@@ -1,4 +1,7 @@
-import { createTranscriptFilename, formatTranscript } from "../src/domain/transcript";
+import {
+  createTranscriptFilename,
+  formatTranscript,
+} from "../src/domain/transcript";
 import {
   DRIVE_AUTH_MESSAGE,
   DRIVE_SYNC_MESSAGE,
@@ -17,7 +20,8 @@ export default defineBackground(() => {
   const oauth = new GoogleDriveOAuth(
     {
       getRedirectURL: () => browser.identity.getRedirectURL(),
-      launchWebAuthFlow: (details) => browser.identity.launchWebAuthFlow(details),
+      launchWebAuthFlow: (details) =>
+        browser.identity.launchWebAuthFlow(details),
     },
     browser.storage.local,
     fetch,
@@ -26,25 +30,33 @@ export default defineBackground(() => {
 
   browser.runtime.onMessage.addListener(
     (message: DriveMessage): Promise<DriveResponse> | undefined => {
-      if (message?.type === DRIVE_AUTH_MESSAGE) return authenticateDrive(message);
+      if (message?.type === DRIVE_AUTH_MESSAGE)
+        return authenticateDrive(message);
       if (message?.type !== DRIVE_SYNC_MESSAGE) return undefined;
       return syncToDrive(message);
     },
   );
 
-  async function authenticateDrive(message: DriveAuthMessage): Promise<DriveAuthResponse> {
+  async function authenticateDrive(
+    message: DriveAuthMessage,
+  ): Promise<DriveAuthResponse> {
     try {
       await oauth.getAccessToken(message.interactive);
       return { ok: true };
     } catch (error) {
       return {
         ok: false,
-        message: toDriveErrorMessage(error, "エラー: Google Driveへの接続に失敗しました。"),
+        message: toDriveErrorMessage(
+          error,
+          "エラー: Google Driveへの接続に失敗しました。",
+        ),
       };
     }
   }
 
-  async function syncToDrive(message: DriveSyncMessage): Promise<DriveSyncResponse> {
+  async function syncToDrive(
+    message: DriveSyncMessage,
+  ): Promise<DriveSyncResponse> {
     try {
       const token = await oauth.getAccessToken(message.interactive);
       return await syncWithToken(message, token);
@@ -52,14 +64,19 @@ export default defineBackground(() => {
       if (!(error instanceof DriveHttpError) || error.status !== 401) {
         return {
           ok: false,
-          message: toDriveErrorMessage(error, "エラー: Google Drive保存に失敗しました。"),
+          message: toDriveErrorMessage(
+            error,
+            "エラー: Google Drive保存に失敗しました。",
+          ),
         };
       }
       return retryAfterClearingToken(message);
     }
   }
 
-  async function retryAfterClearingToken(message: DriveSyncMessage): Promise<DriveSyncResponse> {
+  async function retryAfterClearingToken(
+    message: DriveSyncMessage,
+  ): Promise<DriveSyncResponse> {
     try {
       await oauth.clearCachedAuth();
       const refreshedToken = await oauth.getAccessToken(message.interactive);
@@ -67,7 +84,10 @@ export default defineBackground(() => {
     } catch (retryError) {
       return {
         ok: false,
-        message: toDriveErrorMessage(retryError, "エラー: Google Driveの認証が切れています。"),
+        message: toDriveErrorMessage(
+          retryError,
+          "エラー: Google Driveの認証が切れています。",
+        ),
       };
     }
   }
@@ -76,9 +96,15 @@ export default defineBackground(() => {
     message: DriveSyncMessage,
     token: string,
   ): Promise<DriveSyncResponse> {
-    const folderId = message.payload.session.driveFolderId ?? (await drive.ensureFolder(token));
+    const folderId =
+      message.payload.session.driveFolderId ??
+      (await drive.ensureFolder(token));
     const fileId = message.payload.session.driveFileId
-      ? await updateExisting(token, message.payload.session.driveFileId, message)
+      ? await updateExisting(
+          token,
+          message.payload.session.driveFileId,
+          message,
+        )
       : await drive.createTranscript(
           token,
           folderId,

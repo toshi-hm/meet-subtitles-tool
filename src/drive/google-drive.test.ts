@@ -20,7 +20,10 @@ describe("GoogleDriveClient", () => {
     expect(fetcher).toHaveBeenCalledTimes(2);
     expect(fetcher.mock.calls[1]?.[1]).toMatchObject({
       method: "POST",
-      headers: { Authorization: "Bearer token", "Content-Type": "application/json" },
+      headers: {
+        Authorization: "Bearer token",
+        "Content-Type": "application/json",
+      },
     });
   });
 
@@ -34,7 +37,9 @@ describe("GoogleDriveClient", () => {
     await expect(
       client.createTranscript("token", "folder-1", "captions.txt", "本文"),
     ).resolves.toBe("file-1");
-    await expect(client.updateTranscript("token", "file-1", "更新後")).resolves.toBeUndefined();
+    await expect(
+      client.updateTranscript("token", "file-1", "更新後"),
+    ).resolves.toBeUndefined();
     expect(fetcher.mock.calls[0]?.[0]).toContain("uploadType=multipart");
     expect(fetcher.mock.calls[0]?.[1]?.body).toContain("本文");
     expect(fetcher.mock.calls[1]?.[1]).toMatchObject({

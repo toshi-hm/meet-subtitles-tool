@@ -22,8 +22,8 @@ function isLeaveLabel(label: string): boolean {
 }
 
 export function isMeetingJoined(document: Document): boolean {
-  return [...document.querySelectorAll('button, [role="button"]')].some((element) =>
-    isLeaveLabel(elementLabel(element)),
+  return [...document.querySelectorAll('button, [role="button"]')].some(
+    (element) => isLeaveLabel(elementLabel(element)),
   );
 }
 
@@ -43,9 +43,12 @@ export class MeetingLifecycleObserver {
     this.options.document.addEventListener("click", this.onClick, true);
     if (this.options.document.body) {
       const MutationObserverClass =
-        this.options.document.defaultView?.MutationObserver ?? globalThis.MutationObserver;
+        this.options.document.defaultView?.MutationObserver ??
+        globalThis.MutationObserver;
       if (!MutationObserverClass) return;
-      this.mutationObserver = new MutationObserverClass(() => this.checkEndedText());
+      this.mutationObserver = new MutationObserverClass(() =>
+        this.checkEndedText(),
+      );
       this.mutationObserver.observe(this.options.document.body, {
         subtree: true,
         childList: true,
