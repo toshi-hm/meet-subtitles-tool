@@ -1,0 +1,6 @@
+[lint]
+denyWarnings = true
+ignorePatterns = ["extension/"]
+
+[fmt]
+ignorePatterns = ["README.md", "docs/", "extension/"]
