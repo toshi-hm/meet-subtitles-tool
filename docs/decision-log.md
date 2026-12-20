@@ -1,5 +1,17 @@
 # 判断記録
 
+## 2026-12-20: lintとformatツールの移行
+
+### lintとformatツールの判断
+
+- TypeScriptとJavaScriptの静的解析には `bun lint` を使う。
+- 対応するソースとドキュメントの整形には `bun fmt` を使う。
+- Markdownの品質検査には `markdownlint-cli2` を継続して使う。
+
+### lintとformatツールを選んだ理由
+
+Bun 1.5.0で `bun lint` と `bun fmt` が正式に入り、lintとformatのツールをBunに寄せられるためである。Bun lintはMarkdownの品質ルールを扱わず、Bun fmtの整形だけではMarkdown lintの検査を代替できないため、Markdownの検査だけは `markdownlint-cli2` を残す。
+
 ## 2026-08-29: Google Drive OAuth
 
 ### 事実（OAuth）
