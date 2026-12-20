@@ -65,6 +65,8 @@ export class CaptionAccumulator {
   }
 
   getEntries(): SubtitleEntry[] {
-    return [...this.entries.values()].sort((left, right) => left.sequence - right.sequence);
+    return [...this.entries.values()].sort(
+      (left, right) => left.sequence - right.sequence,
+    );
   }
 }

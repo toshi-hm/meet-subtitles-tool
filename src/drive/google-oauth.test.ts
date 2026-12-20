@@ -4,7 +4,9 @@ import { OAUTH_CLIENT_ID_ERROR, GoogleDriveOAuth } from "./google-oauth";
 function createStorage(initial: Record<string, unknown> = {}) {
   const values = { ...initial };
   return {
-    get: vi.fn(async (keys: string[]) => Object.fromEntries(keys.map((key) => [key, values[key]]))),
+    get: vi.fn(async (keys: string[]) =>
+      Object.fromEntries(keys.map((key) => [key, values[key]])),
+    ),
     set: vi.fn(async (items: Record<string, unknown>) => {
       Object.assign(values, items);
     }),
@@ -18,11 +20,16 @@ describe("GoogleDriveOAuth", () => {
   it("requires a configured OAuth Client ID", async () => {
     const storage = createStorage();
     const oauth = new GoogleDriveOAuth(
-      { getRedirectURL: () => "https://extension.chromiumapp.org/", launchWebAuthFlow: vi.fn() },
+      {
+        getRedirectURL: () => "https://extension.chromiumapp.org/",
+        launchWebAuthFlow: vi.fn(),
+      },
       storage,
     );
 
-    await expect(oauth.getAccessToken(true)).rejects.toThrow(OAUTH_CLIENT_ID_ERROR);
+    await expect(oauth.getAccessToken(true)).rejects.toThrow(
+      OAUTH_CLIENT_ID_ERROR,
+    );
     expect(storage.get).toHaveBeenCalledWith(["driveOAuthClientId"]);
   });
 

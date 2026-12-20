@@ -75,12 +75,18 @@ export class FloatingPanel {
     this.shadow.innerHTML = `<style>${styles}</style><section class="panel" role="region" aria-label="Meet Subtitles"><header class="header" aria-label="字幕パネルを移動"><span class="title">Meet Subtitles</span><span class="count" aria-live="polite">0件</span><button class="collapse" type="button" aria-label="字幕パネルを折りたたむ" aria-expanded="true">−</button></header><div class="body"><p class="status" role="status"><span class="dot" aria-hidden="true"></span><span>準備しています</span></p><div class="transcript" role="log" aria-label="字幕履歴" aria-live="polite"></div><div class="actions"><button type="button" data-action="copy">コピー</button><button type="button" data-action="download">TXT保存</button><button type="button" data-action="drive">Drive接続</button></div><p class="notice" role="status" aria-live="polite"></p></div></section>`;
     this.panel = this.shadow.querySelector(".panel") as HTMLDivElement;
     this.body = this.shadow.querySelector(".body") as HTMLDivElement;
-    this.status = this.shadow.querySelector(".status span:last-child") as HTMLSpanElement;
+    this.status = this.shadow.querySelector(
+      ".status span:last-child",
+    ) as HTMLSpanElement;
     this.dot = this.shadow.querySelector(".dot") as HTMLSpanElement;
     this.count = this.shadow.querySelector(".count") as HTMLSpanElement;
-    this.transcript = this.shadow.querySelector(".transcript") as HTMLDivElement;
+    this.transcript = this.shadow.querySelector(
+      ".transcript",
+    ) as HTMLDivElement;
     this.notice = this.shadow.querySelector(".notice") as HTMLParagraphElement;
-    this.driveButton = this.shadow.querySelector('[data-action="drive"]') as HTMLButtonElement;
+    this.driveButton = this.shadow.querySelector(
+      '[data-action="drive"]',
+    ) as HTMLButtonElement;
     this.setPosition(position);
     this.bindEvents();
     (document.body ?? document.documentElement).append(this.host);
@@ -98,7 +104,9 @@ export class FloatingPanel {
     };
     this.status.textContent = labels[status];
     this.dot.dataset.active = String(
-      status === "capturing" || status === "saving" || status === "authenticating",
+      status === "capturing" ||
+        status === "saving" ||
+        status === "authenticating",
     );
     this.count.textContent = `${count}件`;
   }
@@ -109,9 +117,14 @@ export class FloatingPanel {
 
   updateTranscript(session: MeetingSession, entries: SubtitleEntry[]): void {
     const distanceFromBottom =
-      this.transcript.scrollHeight - this.transcript.scrollTop - this.transcript.clientHeight;
-    const shouldFollowLatest = this.transcript.childElementCount === 0 || distanceFromBottom <= 8;
-    const sortedEntries = [...entries].sort((left, right) => left.sequence - right.sequence);
+      this.transcript.scrollHeight -
+      this.transcript.scrollTop -
+      this.transcript.clientHeight;
+    const shouldFollowLatest =
+      this.transcript.childElementCount === 0 || distanceFromBottom <= 8;
+    const sortedEntries = [...entries].sort(
+      (left, right) => left.sequence - right.sequence,
+    );
     const currentIds = new Set(sortedEntries.map((entry) => entry.id));
 
     for (const [id, article] of this.renderedEntries) {
@@ -119,20 +132,26 @@ export class FloatingPanel {
       article.remove();
       this.renderedEntries.delete(id);
     }
-    for (const entry of sortedEntries) this.upsertTranscriptEntryElement(session, entry, false);
+    for (const entry of sortedEntries)
+      this.upsertTranscriptEntryElement(session, entry, false);
     for (const entry of sortedEntries) {
       const article = this.renderedEntries.get(entry.id);
       if (article) this.transcript.append(article);
     }
-    if (shouldFollowLatest) this.transcript.scrollTop = this.transcript.scrollHeight;
+    if (shouldFollowLatest)
+      this.transcript.scrollTop = this.transcript.scrollHeight;
   }
 
   updateTranscriptEntry(session: MeetingSession, entry: SubtitleEntry): void {
     const distanceFromBottom =
-      this.transcript.scrollHeight - this.transcript.scrollTop - this.transcript.clientHeight;
-    const shouldFollowLatest = this.transcript.childElementCount === 0 || distanceFromBottom <= 8;
+      this.transcript.scrollHeight -
+      this.transcript.scrollTop -
+      this.transcript.clientHeight;
+    const shouldFollowLatest =
+      this.transcript.childElementCount === 0 || distanceFromBottom <= 8;
     this.upsertTranscriptEntryElement(session, entry);
-    if (shouldFollowLatest) this.transcript.scrollTop = this.transcript.scrollHeight;
+    if (shouldFollowLatest)
+      this.transcript.scrollTop = this.transcript.scrollHeight;
   }
 
   setDriveActionLabel(label: "Drive接続" | "Drive保存"): void {
@@ -158,18 +177,24 @@ export class FloatingPanel {
       ?.addEventListener("click", () => this.runAction(this.handlers.onCopy));
     this.shadow
       .querySelector('[data-action="download"]')
-      ?.addEventListener("click", () => this.runAction(this.handlers.onDownload));
+      ?.addEventListener("click", () =>
+        this.runAction(this.handlers.onDownload),
+      );
     this.shadow
       .querySelector('[data-action="drive"]')
       ?.addEventListener("click", () => this.runAction(this.handlers.onDrive));
-    this.shadow.querySelector(".collapse")?.addEventListener("click", (event) => {
-      this.collapsed = !this.collapsed;
-      this.body.hidden = this.collapsed;
-      const button = event.currentTarget as HTMLButtonElement;
-      button.ariaExpanded = String(!this.collapsed);
-      button.ariaLabel = this.collapsed ? "字幕パネルを展開する" : "字幕パネルを折りたたむ";
-      button.textContent = this.collapsed ? "+" : "−";
-    });
+    this.shadow
+      .querySelector(".collapse")
+      ?.addEventListener("click", (event) => {
+        this.collapsed = !this.collapsed;
+        this.body.hidden = this.collapsed;
+        const button = event.currentTarget as HTMLButtonElement;
+        button.ariaExpanded = String(!this.collapsed);
+        button.ariaLabel = this.collapsed
+          ? "字幕パネルを展開する"
+          : "字幕パネルを折りたたむ";
+        button.textContent = this.collapsed ? "+" : "−";
+      });
 
     const header = this.shadow.querySelector(".header") as HTMLElement | null;
     header?.addEventListener("pointerdown", (event) => {
@@ -230,12 +255,17 @@ export class FloatingPanel {
 
     if (!place || !isNew) return;
     const lastArticle = this.transcript.lastElementChild as HTMLElement | null;
-    if (!lastArticle || Number(lastArticle.dataset.sequence) <= entry.sequence) {
+    if (
+      !lastArticle ||
+      Number(lastArticle.dataset.sequence) <= entry.sequence
+    ) {
       this.transcript.append(article);
       return;
     }
     const nextArticle = [...this.renderedEntries.values()].find(
-      (candidate) => candidate !== article && Number(candidate.dataset.sequence) > entry.sequence,
+      (candidate) =>
+        candidate !== article &&
+        Number(candidate.dataset.sequence) > entry.sequence,
     );
     if (nextArticle) this.transcript.insertBefore(article, nextArticle);
   }
@@ -244,7 +274,9 @@ export class FloatingPanel {
     try {
       await action();
     } catch (error) {
-      this.notify(error instanceof Error ? error.message : "操作に失敗しました");
+      this.notify(
+        error instanceof Error ? error.message : "操作に失敗しました",
+      );
     }
   }
 }

@@ -9,9 +9,9 @@
     "build": "wxt build",
     "test": "vitest run",
     "typecheck": "wxt prepare && tsc --noEmit",
-    "lint": "oxlint --deny-warnings . --ignore-pattern=extension",
-    "format": "oxfmt .",
-    "format:check": "oxfmt --check .",
+    "lint": "bun lint",
+    "format": "bun fmt",
+    "format:check": "bun fmt --check",
     "lint:md": "markdownlint-cli2 \"**/*.md\" \"#node_modules\" \"#graphify-out\"",
     "check": "bun run lint && bun run format:check && bun run lint:md && bun run typecheck && bun run test && bun run build"
   },
@@ -21,8 +21,6 @@
     "fake-indexeddb": "^6.2.5",
     "happy-dom": "^20.11.15",
     "markdownlint-cli2": "^0.23.2",
-    "oxfmt": "^0.65.0",
-    "oxlint": "^1.80.0",
     "typescript": "^7.0.2",
     "vitest": "^4.1.11",
     "wxt": "^0.21.4"

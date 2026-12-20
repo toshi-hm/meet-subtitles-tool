@@ -14,16 +14,27 @@ export function normaliseSpeaker(speaker: string): string {
   return value || "不明な話者";
 }
 
-export function formatElapsedTime(occurredAt: number, startedAt: number): string {
-  const elapsedSeconds = Math.max(0, Math.floor((occurredAt - startedAt) / 1000));
+export function formatElapsedTime(
+  occurredAt: number,
+  startedAt: number,
+): string {
+  const elapsedSeconds = Math.max(
+    0,
+    Math.floor((occurredAt - startedAt) / 1000),
+  );
   const hours = Math.floor(elapsedSeconds / 3600);
   const minutes = Math.floor((elapsedSeconds % 3600) / 60);
   const seconds = elapsedSeconds % 60;
 
-  return [hours, minutes, seconds].map((value) => String(value).padStart(2, "0")).join(":");
+  return [hours, minutes, seconds]
+    .map((value) => String(value).padStart(2, "0"))
+    .join(":");
 }
 
-export function formatTranscript(session: MeetingSession, entries: SubtitleEntry[]): string {
+export function formatTranscript(
+  session: MeetingSession,
+  entries: SubtitleEntry[],
+): string {
   return [...entries]
     .sort((left, right) => left.sequence - right.sequence)
     .map(

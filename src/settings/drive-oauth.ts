@@ -7,7 +7,9 @@ export type ExtensionStorage = {
   remove?: (keys: string[]) => Promise<void>;
 };
 
-export async function loadOAuthClientId(storage: ExtensionStorage): Promise<string> {
+export async function loadOAuthClientId(
+  storage: ExtensionStorage,
+): Promise<string> {
   const values = await storage.get([OAUTH_CLIENT_ID_STORAGE_KEY]);
   const value = values[OAUTH_CLIENT_ID_STORAGE_KEY];
   return typeof value === "string" ? value.trim() : "";
