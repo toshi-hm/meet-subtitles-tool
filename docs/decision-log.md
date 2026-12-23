@@ -1,5 +1,26 @@
 # 判断記録
 
+## 2026-12-23: Chrome Identity APIによるOAuthへの移行
+
+### 事象（redirect_uri_mismatch）
+
+`launchWebAuthFlow` による手動のリダイレクト認証では、Chrome拡張機能用OAuthクライアントでも `redirect_uri_mismatch` が発生した（Issue #33）。
+
+### 事実（Chrome Identity API）
+
+- [Chromeの公式文書](https://developer.chrome.com/docs/extensions/reference/api/identity)では、`getAuthToken` がManifestの `oauth2` を使い、トークンのキャッシュと期限切れをChromeが管理する。無効なトークンは `removeCachedAuthToken` で破棄してから再取得する。
+- [Edgeの公式文書](https://learn.microsoft.com/en-us/microsoft-edge/extensions/developer-guide/api-support)では、`identity.getAuthToken` は未対応である。
+
+### 判断（Chrome標準OAuth）
+
+- 2026-08-29の「OAuth Client IDの設定」の判断を置き換え、Client IDと `drive.file` をManifestで宣言して `getAuthToken` を使う。
+- Drive保存はChromeだけで提供し、Edgeでは利用できないことを表示する。
+- 旧方式で保存したトークンとClient IDは、拡張機能の更新時に拡張機能storageから削除する。
+
+### 理由（Chrome標準OAuth）
+
+リダイレクトURIの管理と、リフレッシュトークンの保存をなくせるためである。
+
 ## 2026-12-20: lintとformatツールの移行
 
 ### lintとformatツールの判断

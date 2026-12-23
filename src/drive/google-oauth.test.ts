@@ -31,15 +31,11 @@ describe("GoogleDriveOAuth", () => {
     });
   });
 
-  it("removes the latest Chrome-managed token after a 401 response", async () => {
+  it("removes only the rejected token from the Chrome cache", async () => {
     const removeCachedAuthToken = vi.fn(async () => undefined);
-    const oauth = new GoogleDriveOAuth({
-      getAuthToken: vi.fn(async () => ({ token: "access-token" })),
-      removeCachedAuthToken,
-    });
+    const oauth = new GoogleDriveOAuth({ removeCachedAuthToken });
 
-    await oauth.getAccessToken(false);
-    await oauth.clearCachedAuth();
+    await oauth.clearCachedAuth("access-token");
 
     expect(removeCachedAuthToken).toHaveBeenCalledWith({
       token: "access-token",

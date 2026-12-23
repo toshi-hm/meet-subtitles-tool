@@ -128,7 +128,7 @@ DOM検出は `MeetSelectors` に集約し、aria-label、role、表示テキス�
 4. service workerはManifestのOAuth Client IDでChrome Identity APIの `getAuthToken({ interactive: true })` を実行し、成功・失敗だけをcontent scriptへ返す。
 5. OAuth完了後、パネルの操作を `Drive保存` に切り替える。フォルダ作成は最初の字幕同期時に行う。
 
-Chrome Identity APIがアクセストークンのキャッシュと更新を管理する。拡張機能はリフレッシュトークンを保存せず、Drive APIが401を返したときだけ直前のトークンを `removeCachedAuthToken` で破棄して再取得する。
+Chrome Identity APIがアクセストークンのキャッシュと更新を管理する。拡張機能はリフレッシュトークンを保存せず、旧バージョンが拡張機能storageに残したトークンとClient IDは更新時に削除する。Drive APIが401を返したときだけ拒否されたトークンを `removeCachedAuthToken` で破棄して再取得する。
 
 ### 8.2 字幕同期
 

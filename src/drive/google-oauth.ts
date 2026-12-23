@@ -15,8 +15,6 @@ type OAuthIdentity = {
 };
 
 export class GoogleDriveOAuth {
-  private accessToken?: string;
-
   constructor(private readonly identity: OAuthIdentity) {}
 
   async getAccessToken(interactive: boolean): Promise<string> {
@@ -28,7 +26,6 @@ export class GoogleDriveOAuth {
         scopes: [DRIVE_FILE_SCOPE],
       });
       if (!result.token) throw new Error(OAUTH_CONFIGURATION_ERROR);
-      this.accessToken = result.token;
       return result.token;
     } catch (error) {
       if (
@@ -41,11 +38,7 @@ export class GoogleDriveOAuth {
     }
   }
 
-  async clearCachedAuth(): Promise<void> {
-    const token = this.accessToken;
-    this.accessToken = undefined;
-    if (token && this.identity.removeCachedAuthToken) {
-      await this.identity.removeCachedAuthToken({ token });
-    }
+  async clearCachedAuth(token: string): Promise<void> {
+    await this.identity.removeCachedAuthToken?.({ token });
   }
 }

@@ -29,6 +29,14 @@ export default defineBackground(() => {
   });
   const drive = new GoogleDriveClient(fetch);
 
+  // 旧バージョンが保存したリフレッシュトークンとClient IDを残さない。
+  browser.runtime.onInstalled.addListener(() => {
+    void browser.storage.local.remove([
+      "driveOAuthTokens",
+      "driveOAuthClientId",
+    ]);
+  });
+
   browser.runtime.onMessage.addListener(
     (message: DriveMessage): Promise<DriveResponse> | undefined => {
       if (message?.type === DRIVE_AUTH_MESSAGE)
@@ -58,8 +66,9 @@ export default defineBackground(() => {
   async function syncToDrive(
     message: DriveSyncMessage,
   ): Promise<DriveSyncResponse> {
+    let token = "";
     try {
-      const token = await oauth.getAccessToken(message.interactive);
+      token = await oauth.getAccessToken(message.interactive);
       return await syncWithToken(message, token);
     } catch (error) {
       if (!(error instanceof DriveHttpError) || error.status !== 401) {
@@ -71,15 +80,16 @@ export default defineBackground(() => {
           ),
         };
       }
-      return retryAfterClearingToken(message);
+      return retryAfterClearingToken(message, token);
     }
   }
 
   async function retryAfterClearingToken(
     message: DriveSyncMessage,
+    rejectedToken: string,
   ): Promise<DriveSyncResponse> {
     try {
-      await oauth.clearCachedAuth();
+      await oauth.clearCachedAuth(rejectedToken);
       const refreshedToken = await oauth.getAccessToken(message.interactive);
       return await syncWithToken(message, refreshedToken);
     } catch (retryError) {
