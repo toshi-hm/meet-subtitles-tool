@@ -17,16 +17,25 @@ import { DriveHttpError, GoogleDriveClient } from "../src/drive/google-drive";
 import { toDriveErrorMessage } from "../src/drive/errors";
 
 export default defineBackground(() => {
-  const oauth = new GoogleDriveOAuth(
-    {
-      getRedirectURL: () => browser.identity.getRedirectURL(),
-      launchWebAuthFlow: (details) =>
-        browser.identity.launchWebAuthFlow(details),
-    },
-    browser.storage.local,
-    fetch,
-  );
+  const oauth = new GoogleDriveOAuth({
+    getAuthToken:
+      typeof browser.identity.getAuthToken === "function"
+        ? (details) => browser.identity.getAuthToken(details)
+        : undefined,
+    removeCachedAuthToken:
+      typeof browser.identity.removeCachedAuthToken === "function"
+        ? (details) => browser.identity.removeCachedAuthToken(details)
+        : undefined,
+  });
   const drive = new GoogleDriveClient(fetch);
+
+  // 旧バージョンが保存したリフレッシュトークンとClient IDを残さない。
+  browser.runtime.onInstalled.addListener(() => {
+    void browser.storage.local.remove([
+      "driveOAuthTokens",
+      "driveOAuthClientId",
+    ]);
+  });
 
   browser.runtime.onMessage.addListener(
     (message: DriveMessage): Promise<DriveResponse> | undefined => {
@@ -57,8 +66,9 @@ export default defineBackground(() => {
   async function syncToDrive(
     message: DriveSyncMessage,
   ): Promise<DriveSyncResponse> {
+    let token = "";
     try {
-      const token = await oauth.getAccessToken(message.interactive);
+      token = await oauth.getAccessToken(message.interactive);
       return await syncWithToken(message, token);
     } catch (error) {
       if (!(error instanceof DriveHttpError) || error.status !== 401) {
@@ -70,15 +80,16 @@ export default defineBackground(() => {
           ),
         };
       }
-      return retryAfterClearingToken(message);
+      return retryAfterClearingToken(message, token);
     }
   }
 
   async function retryAfterClearingToken(
     message: DriveSyncMessage,
+    rejectedToken: string,
   ): Promise<DriveSyncResponse> {
     try {
-      await oauth.clearCachedAuth();
+      await oauth.clearCachedAuth(rejectedToken);
       const refreshedToken = await oauth.getAccessToken(message.interactive);
       return await syncWithToken(message, refreshedToken);
     } catch (retryError) {
