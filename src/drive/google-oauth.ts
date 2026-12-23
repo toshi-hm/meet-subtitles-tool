@@ -31,8 +31,11 @@ export class GoogleDriveOAuth {
       this.accessToken = result.token;
       return result.token;
     } catch (error) {
-      if (error instanceof Error && /not supported|not implemented/i.test(error.message)) {
-        throw new Error(CHROME_DRIVE_AUTH_ERROR);
+      if (
+        error instanceof Error &&
+        /not supported|not implemented/i.test(error.message)
+      ) {
+        throw new Error(CHROME_DRIVE_AUTH_ERROR, { cause: error });
       }
       throw error;
     }

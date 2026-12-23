@@ -1,5 +1,17 @@
 # 判断記録
 
+## 2026-12-20: lintとformatツールの移行
+
+### lintとformatツールの判断
+
+- TypeScriptとJavaScriptの静的解析には `bun lint` を使う。
+- 対応するソースとドキュメントの整形には `bun fmt` を使う。
+- Markdownの品質検査には `markdownlint-cli2` を継続して使う。
+
+### lintとformatツールを選んだ理由
+
+Bun 1.5.0で `bun lint` と `bun fmt` が正式に入り、lintとformatのツールをBunに寄せられるためである。Bun lintはMarkdownの品質ルールを扱わず、Bun fmtの整形だけではMarkdown lintの検査を代替できないため、Markdownの検査だけは `markdownlint-cli2` を残す。
+
 ## 2026-08-29: Google Drive OAuth
 
 ### 事実（OAuth）
@@ -139,3 +151,25 @@ Chromeの「展開して読み込む」は、`manifest.json`をルートに含�
 ### 理由（clone後に利用できるChrome拡張ビルド）
 
 ビルド成果物を`main`へ反映することで、一般ユーザーはBunやNode.jsを用意せず、clone後に`extension`を選択するだけで利用できる。生成物の自動コミットはソースとの差分管理が必要になるため、Actionsの生成処理を単一のworkflowへ集約する。
+
+## 2026-09-08: 長時間字幕の差分描画と保存直列化
+
+### 事象（長時間会議）
+
+字幕履歴が長くなると、字幕の保存・表示とパネル操作が停止することがある。
+
+### 分析
+
+字幕候補の保存完了ごとにIndexedDBから同一セッションの全件を読み出し、履歴全件のDOMを再生成していた。履歴件数の増加に伴って更新コストが増え、MutationObserverの再スキャンと重なった際にメインスレッドと保存処理が過負荷になる構造だった。
+
+### 判断（長時間字幕）
+
+- パネルは発話IDごとのDOM要素を再利用し、既存発話の更新と新規発話の追加だけを行う。
+- 新規発話の通常の追記は末尾へ追加し、順序が崩れた場合だけ挿入位置を探索する。
+- 字幕のIndexedDB保存をPromiseキューで直列化し、保存完了ごとの全件再読込を行わない。
+- ユーザー操作・定期同期・終了時同期は、保留中の字幕保存が完了してからIndexedDBを読み出す。
+- IndexedDBには全件を保存し、画面側はCSSのcontent-visibilityで長い履歴の描画コストを抑える。
+
+### 検証上の制約
+
+大量履歴のDOMテスト、型チェック、lint、format、Markdown lint、ビルドで検証する。Google Meetの実DOM・ブラウザの長時間動作・ボタン応答は、ChromeとEdgeで長時間会議を使った手動確認が必要である。

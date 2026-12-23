@@ -22,7 +22,9 @@ describe("GoogleDriveOAuth", () => {
     const getAuthToken = vi.fn(async () => ({ token: "cached-access-token" }));
     const oauth = new GoogleDriveOAuth({ getAuthToken });
 
-    await expect(oauth.getAccessToken(false)).resolves.toBe("cached-access-token");
+    await expect(oauth.getAccessToken(false)).resolves.toBe(
+      "cached-access-token",
+    );
     expect(getAuthToken).toHaveBeenCalledWith({
       interactive: false,
       scopes: [DRIVE_FILE_SCOPE],
@@ -39,7 +41,9 @@ describe("GoogleDriveOAuth", () => {
     await oauth.getAccessToken(false);
     await oauth.clearCachedAuth();
 
-    expect(removeCachedAuthToken).toHaveBeenCalledWith({ token: "access-token" });
+    expect(removeCachedAuthToken).toHaveBeenCalledWith({
+      token: "access-token",
+    });
   });
 
   it("reports a manifest configuration error when Chrome returns no token", async () => {
@@ -47,13 +51,17 @@ describe("GoogleDriveOAuth", () => {
       getAuthToken: vi.fn(async () => ({})),
     });
 
-    await expect(oauth.getAccessToken(true)).rejects.toThrow(OAUTH_CONFIGURATION_ERROR);
+    await expect(oauth.getAccessToken(true)).rejects.toThrow(
+      OAUTH_CONFIGURATION_ERROR,
+    );
   });
 
   it("reports Chrome-only Drive support when the identity API is unavailable", async () => {
     const oauth = new GoogleDriveOAuth({});
 
-    await expect(oauth.getAccessToken(true)).rejects.toThrow(CHROME_DRIVE_AUTH_ERROR);
+    await expect(oauth.getAccessToken(true)).rejects.toThrow(
+      CHROME_DRIVE_AUTH_ERROR,
+    );
   });
 
   it("maps unsupported identity API errors to the Chrome-only message", async () => {
@@ -63,6 +71,8 @@ describe("GoogleDriveOAuth", () => {
       }),
     });
 
-    await expect(oauth.getAccessToken(true)).rejects.toThrow(CHROME_DRIVE_AUTH_ERROR);
+    await expect(oauth.getAccessToken(true)).rejects.toThrow(
+      CHROME_DRIVE_AUTH_ERROR,
+    );
   });
 });

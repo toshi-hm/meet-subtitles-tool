@@ -9,7 +9,7 @@ Google Meetの字幕を取得し、会議中に確認・コピー・TXT保存で
 - TypeScript
 - Bun（`/home/maya/.bun/bin/bun`）
 - WXT / Manifest V3
-- oxlint / oxfmt / markdownlint
+- Bun lint / Bun fmt / markdownlint
 - CIではlint・format checkとtestを別workflowにする
 - Codexの既定モデルは `.codex/config.toml` の指定に従う
 

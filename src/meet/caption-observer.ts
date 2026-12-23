@@ -23,15 +23,23 @@ export class MeetCaptionObserver {
     if (!this.options.document.body) return;
 
     const MutationObserverClass =
-      this.options.document.defaultView?.MutationObserver ?? globalThis.MutationObserver;
+      this.options.document.defaultView?.MutationObserver ??
+      globalThis.MutationObserver;
     if (!MutationObserverClass) return;
-    this.mutationObserver = new MutationObserverClass(() => this.scheduleScan());
+    this.mutationObserver = new MutationObserverClass(() =>
+      this.scheduleScan(),
+    );
     this.mutationObserver.observe(this.options.document.body, {
       subtree: true,
       childList: true,
       characterData: true,
       attributes: true,
-      attributeFilter: ["aria-label", "data-caption", "data-caption-text", "data-speaker"],
+      attributeFilter: [
+        "aria-label",
+        "data-caption",
+        "data-caption-text",
+        "data-speaker",
+      ],
     });
   }
 

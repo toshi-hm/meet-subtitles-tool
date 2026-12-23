@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { CaptionAccumulator } from "./caption-accumulator";
-import { createTranscriptFilename, formatElapsedTime, formatTranscript } from "./transcript";
+import {
+  createTranscriptFilename,
+  formatElapsedTime,
+  formatTranscript,
+} from "./transcript";
 import type { MeetingSession } from "./types";
 
 const session: MeetingSession = {
@@ -14,7 +18,9 @@ const session: MeetingSession = {
 
 describe("transcript formatting", () => {
   it("formats elapsed time as hh:mm:ss", () => {
-    expect(formatElapsedTime(session.lastCapturedAt, session.startedAt)).toBe("00:01:31");
+    expect(formatElapsedTime(session.lastCapturedAt, session.startedAt)).toBe(
+      "00:01:31",
+    );
   });
 
   it("formats each entry using two lines and a blank separator", () => {
@@ -54,6 +60,20 @@ describe("transcript formatting", () => {
 
     expect(accumulator.getEntries()).toHaveLength(1);
     expect(accumulator.getEntries()[0]?.text).toBe("hello there");
+  });
+
+  it("tracks the number of unique captions without materialising the list", () => {
+    const accumulator = new CaptionAccumulator(session.id);
+    for (let index = 0; index < 1_000; index += 1) {
+      accumulator.upsert({
+        speaker: "Alice",
+        text: `caption ${index}`,
+        occurredAt: session.startedAt + index,
+        sourceKey: `caption-${index}`,
+      });
+    }
+
+    expect(accumulator.size()).toBe(1_000);
   });
 
   it("creates a deterministic local filename", () => {
